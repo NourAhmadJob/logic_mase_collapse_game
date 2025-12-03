@@ -145,4 +145,46 @@ class GameState {
         "Keys: ${collectedKeys.isEmpty ? 'None' : collectedKeys.join(', ')}");
     return buffer.toString();
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! GameState) return false;
+
+    if (playerLocation != other.playerLocation) return false;
+
+    if (collectedKeys.length != other.collectedKeys.length) return false;
+    if (!collectedKeys.containsAll(other.collectedKeys)) return false;
+
+    if (board.length != other.board.length) return false;
+    if (board.isEmpty || other.board.isEmpty) {
+      return board.isEmpty && other.board.isEmpty;
+    }
+    if (board[0].length != other.board[0].length) return false;
+
+    for (int i = 0; i < board.length; i++) {
+      for (int j = 0; j < board[i].length; j++) {
+        if (board[i][j] != other.board[i][j]) return false;
+      }
+    }
+
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    int hash = playerLocation.hashCode;
+    
+    for (int i = 0; i < board.length; i++) {
+      for (int j = 0; j < board[i].length; j++) {
+        hash ^= board[i][j].hashCode * (i * 31 + j);
+      }
+    }
+    
+    for (final key in collectedKeys) {
+      hash ^= key.hashCode;
+    }
+    
+    return hash;
+  }
 }
